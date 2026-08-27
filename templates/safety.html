@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【安全】水害特化 避難ナビ</title>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --success-bg: #d1e7dd;
+            --success-border: #a3cfbb;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --text-muted: #6c757d;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            margin: 0 0 8px 0;
+            color: #1a252f;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 24px 16px;
+            margin-top: 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: var(--success-bg);
+            color: #0f5132;
+            border: 1px solid var(--success-border);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .status-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--success-color);
+            margin: 8px 0;
+            letter-spacing: 2px;
+        }
+
+        .status-desc {
+            font-size: 0.95rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 16px;
+            font-size: 0.88rem;
+            color: #004085;
+            text-align: left;
+        }
+
+        .demo-control {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px dashed #dee2e6;
+        }
+
+        .btn-demo {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #e2e3e5;
+            color: #383d41;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-demo:hover {
+            background-color: #d3d6d8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ヘッダー（メインページと共通） -->
+        <div class="header">
+            <h1>🌧️ 東京都 水害避難ナビ</h1>
+            <p>AIエージェントが標高・雨量・立地から最適な避難先を提示</p>
+        </div>
+
+        <!-- ステータスカード -->
+        <div class="card">
+            <span class="status-badge">現在の警戒レベル: レベル1（正常）</span>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">あなたは現在</p>
+            <div class="status-title">安 全</div>
+            <p class="status-desc">周辺に直ちに対処が必要な水害リスクはありません。</p>
+
+            <div class="info-box">
+                <b>💡 防災メモ:</b><br>
+                天候は急変することがあります。定期的に最新の気象情報や河川水位を確認してください。
+            </div>
+        </div>
+
+        
+    </div>
+
+</body>
+</html>

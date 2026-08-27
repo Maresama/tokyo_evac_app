@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デモメニュー - 水害避難ナビ</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; padding: 16px;
+            background-color: var(--bg-color); color: var(--text-color);
+        }
+        .container { max-width: 500px; margin: 40px auto; text-align: center; }
+        h1 { font-size: 1.5rem; margin-bottom: 30px; color: #1a252f; }
+        
+        .btn {
+            display: block; width: 100%; padding: 16px; margin-bottom: 20px;
+            color: white; border: none; border-radius: 8px;
+            font-size: 1.1rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: opacity 0.2s;
+            text-decoration: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        
+        /* ボタンの色分け */
+        .btn-safe { background-color: #198754; }   /* 緑：安全 */
+        .btn-alarm { background-color: #ffc107; color: #000; }  /* 黄：警告 */
+        .btn-danger { background-color: #dc3545; } /* 赤：危険 */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 プレゼン用 デモメニュー</h1>
+        <p style="margin-bottom: 30px; color: #6c757d; font-size: 0.9rem;">
+            ※ 以下のボタンから、シミュレーションしたい状況を選択してください。
+        </p>
+
+        <a href="/safe" class="btn btn-safe">🟢 パターン1：現在地が「安全」な場合</a>
+        <a href="/alarm" class="btn btn-alarm">🟡 パターン2：天候悪化の「警告」が出る場合</a>
+        <a href="/evacuate" class="btn btn-danger">🔴 パターン3：「危険」でAIナビが起動する場合</a>
+    </div>
+</body>
+</html>

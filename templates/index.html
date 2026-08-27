@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【東京版】水害特化 避難ナビ</title>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --warning-bg: #fff3cd;
+            --warning-border: #ffc107;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            margin: 0 0 8px 0;
+            color: #1a252f;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:active {
+            background-color: #0b5ed7;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .card h2, .card h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+        }
+
+        .status-info {
+            display: flex;
+            justify-content: space-between;
+            background: #eef2f7;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .warning-box {
+            background-color: var(--warning-bg);
+            border-left: 4px solid var(--warning-border);
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+        }
+
+        .site-card {
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .site-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .badge {
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .reason-box {
+            background: #f0f7ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #004085;
+            margin: 8px 0;
+        }
+
+        .btn-map {
+            display: block;
+            text-align: center;
+            background-color: var(--success-color);
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 12px;
+        }
+
+        #loading {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #6c757d;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌧️ 東京都 水害避難ナビ)</h1>
+            <p>AIエージェントが標高・雨量・立地から最適な避難先を提示</p>
+        </div>
+
+        <button class="btn-primary" onclick="window.location.href='/safe'">現在地から安全な避難先を探す</button>
+
+        <div id="loading">現在地を取得・AI解析中...</div>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function getLocation() {
+            const loading = document.getElementById("loading");
+            const results = document.getElementById("results");
+
+            if (!navigator.geolocation) {
+                alert("お使いのブラウザは位置情報に対応していません。");
+                return;
+            }
+
+            loading.style.display = "block";
+            results.innerHTML = "";
+
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+
+                try {
+                    const res = await fetch("/api/navigate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ lat, lon })
+                    });
+                    const data = await res.json();
+                    loading.style.display = "none";
+                    renderResults(data);
+                } catch (e) {
+                    loading.style.display = "none";
+                    alert("通信エラーが発生しました。");
+                }
+            }, (error) => {
+                loading.style.display = "none";
+                alert("位置情報取得を許可してください（デモ用として東京駅周辺で検索します）。");
+                fetchNavigate(35.6812, 139.7671);
+            });
+        }
+
+        async function fetchNavigate(lat, lon) {
+            const loading = document.getElementById("loading");
+            loading.style.display = "block";
+            const res = await fetch("/api/navigate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ lat, lon })
+            });
+            const data = await res.json();
+            loading.style.display = "none";
+            renderResults(data);
+        }
+
+        function renderResults(data) {
+            const container = document.getElementById("results");
+
+            let html = `
+                <div class="card">
+                    <h2>📍 現在地のリアルタイム環境</h2>
+                    <div class="status-info">
+                        <span>現在地標高: <b>${data.user_status.elevation} m</b></span>
+                        <span>雨量: <b>${data.user_status.rain_1h} mm/h</b> (${data.user_status.weather})</span>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong> AIエージェントからの避難アドバイス:</strong><br>
+                    ${data.ai_warnings}
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 5px;">️ AI推奨避難所 TOP2</h3>
+            `;
+
+            data.sites.forEach(site => {
+                html += `
+                    <div class="card site-card">
+                        <div class="site-header">
+                            <span class="site-name">${site.name}</span>
+                            <span class="badge">距離: ${site.distance_m}m</span>
+                        </div>
+                        <p style="margin: 4px 0; font-size: 0.88rem; color: #495057;">
+                            避難所の標高: <b>${site.elevation_m} m</b>
+                        </p>
+                        <div class="reason-box">
+                            <b>選定理由:</b> ${site.recommend_reason}
+                        </div>
+                        <p style="margin: 4px 0; font-size: 0.8rem; color: #6c757d;">
+                            ※ ${site.note}
+                        </p>
+                        <a href="${site.maps_url}" target="_blank" rel="noopener noreferrer" class="btn-map">
+                            🗺️ Google Mapsで避難ルートを開く
+                        </a>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
